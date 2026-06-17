@@ -1,9 +1,6 @@
 ---
 name: ads-photoshoot
-description: "Product photography enhancement for ad creatives using banana-claude image generation. Takes a product image and generates 5 professional photography styles for ad use: Studio, Floating, Ingredient, In Use, and Lifestyle. Requires banana-claude (v1.4.1+) with nanobanana-mcp. Triggers on: product photo, product photography, photoshoot, enhance product image, product shoot, product photos for ads, generate product photos, studio shot, lifestyle photo."
-user-invokable: false
-tested_date: 2026-05-17
-tested_with: claude-code v2.x
+description: "Product photography enhancement for ad creatives using the host image tool or configured image provider. Takes a product image and generates 5 professional photography styles for ad use: Studio, Floating, Ingredient, In Use, and Lifestyle. Triggers on: product photo, product photography, photoshoot, enhance product image, product shoot, product photos for ads, generate product photos, studio shot, lifestyle photo."
 ---
 
 # Ads Photoshoot: AI Product Photography
@@ -23,8 +20,9 @@ and 9:16 (TikTok/Reels/Stories).
 
 ## Environment Setup
 
-Requires banana-claude (v1.4.1+) with nanobanana-mcp configured.
-Run `/banana setup` to configure API key and MCP.
+Prefer the host runtime's image generation tool when available. If the host
+does not expose one, use `scripts/generate_image.py` with `ADS_IMAGE_PROVIDER`
+and the matching provider API key configured.
 
 ## Process
 
@@ -51,10 +49,10 @@ If found, extract for style injection:
 
 If not found, proceed with standard style templates.
 
-### Step 3: Verify banana-claude
+### Step 3: Verify Image Provider
 
-Verify banana-claude is installed (run `/banana setup` to check). If not installed,
-display setup instructions and exit.
+Verify that a host image tool or configured script provider is available. If no
+provider is available, display setup instructions and exit.
 
 ### Step 4: Construct Prompts per Style
 
@@ -139,16 +137,17 @@ For iterative refinement: if initial generation doesn't match brand expectations
 ### Step 5: Generate Images
 
 **Domain mode selection per style:**
-- Use banana **Product** mode for Studio, Floating, and Ingredient styles
-- Use banana **Editorial** mode for In Use and Lifestyle styles
+- Use **Product** mode for Studio, Floating, and Ingredient styles
+- Use **Editorial** mode for In Use and Lifestyle styles
 - Set resolution to 2K (default) for all generations
 
-**Aspect ratio setup:** Use banana MCP `set_aspect_ratio` before each generation:
+**Aspect ratio setup:** Set the provider aspect ratio before each generation:
 - For 1080x1080: set ratio to 1:1
 - For 1080x1920: set ratio to 9:16
 
-For each style x size combination, use `/banana generate` with the constructed
-prompt, selected domain mode, and correct aspect ratio. Save output to
+For each style x size combination, use the host image tool or
+`scripts/generate_image.py` with the constructed prompt, selected domain mode,
+and correct aspect ratio. Save output to
 `./product-photos/[style]/[product-slug]-[style]-[WxH].png`.
 
 Track results. If a generation fails, retry once with a simplified prompt.
@@ -185,7 +184,7 @@ Track results. If a generation fails, retry once with a simplified prompt.
   In Use:     ./product-photos/in-use/ (2 sizes)
   Lifestyle:  ./product-photos/lifestyle/ (2 sizes)
 
-  Cost: see ~/.banana/costs.json for total spend
+  Cost: see provider cost log when available
 
   Best for:
   • Meta Feed → Studio (4:5) or Lifestyle (4:5)
@@ -200,7 +199,7 @@ Track results. If a generation fails, retry once with a simplified prompt.
 
 Before generating, show:
 - Number of styles selected x 2 sizes = total images
-- Estimated cost based on banana pricing tiers
+- Estimated cost based on active provider pricing
 - If >$0.50, ask for confirmation
 
 ## Platform Recommendations
@@ -215,7 +214,7 @@ Before generating, show:
 
 ## Reference Files
 
-- `~/.claude/skills/ads/references/image-providers.md`: API setup and pricing
-- `~/.claude/skills/ads/references/brand-dna-template.md`: Brand injection schema
-- `~/.claude/skills/ads/references/meta-creative-specs.md`: Safe zone for 9:16
-- `~/.claude/skills/ads/references/tiktok-creative-specs.md`: Safe zone constraints
+- `ads/references/image-providers.md`: API setup and pricing
+- `ads/references/brand-dna-template.md`: Brand injection schema
+- `ads/references/meta-creative-specs.md`: Safe zone for 9:16
+- `ads/references/tiktok-creative-specs.md`: Safe zone constraints

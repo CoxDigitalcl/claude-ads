@@ -1,9 +1,6 @@
 ---
 name: ads-create
 description: "Campaign concept and copy brief generator for paid advertising. Reads brand-profile.json and optional audit results to produce structured campaign concepts, messaging pillars, and copy briefs. Outputs campaign-brief.md to the current directory. Run after /ads dna and before /ads generate. Triggers on: create campaign, campaign brief, ad concepts, write ad copy, campaign strategy, ad messaging, creative brief, generate concepts."
-user-invokable: false
-tested_date: 2026-05-17
-tested_with: claude-code v2.x
 ---
 
 # Ads Create: Campaign Concept & Copy Brief Generator
@@ -78,13 +75,16 @@ campaign goal + platform + audience temperature:
 
 Include the selected framework name in campaign-brief.md for the copy-writer agent.
 
-### Step 5: Spawn Creative Agents in Sequence
+### Step 5: Run Creative Specialist Prompts in Sequence
 
-Agents must run **sequentially**; `copy-writer` reads the file that `creative-strategist`
-writes, so running them in parallel creates a race condition on `campaign-brief.md`.
+Creative specialist prompts must run **sequentially**; `copy-writer` reads the
+file that `creative-strategist` writes, so running them in parallel creates a
+race condition on `campaign-brief.md`. If the host runtime supports delegated
+agents and the user has allowed delegation, run the named agent prompts. If not,
+execute their instructions inline in the same session.
 
-**Step 5a; Spawn `creative-strategist`** (Task tool):
-This agent creates `campaign-brief.md` and writes the strategic sections:
+**Step 5a; Run `creative-strategist`**:
+This prompt creates `campaign-brief.md` and writes the strategic sections:
 `## Brand DNA Summary`, `## Campaign Concepts`, `## Image Generation Briefs`, `## Next Steps`.
 
 Additional instructions for `creative-strategist`:
@@ -94,10 +94,10 @@ Additional instructions for `creative-strategist`:
 - Include banana domain mode recommendations in each Image Generation Brief
   (Product, Editorial, Cinema, UI/Web, or Portrait)
 
-Wait for `creative-strategist` to **fully complete** before continuing.
+Wait for `creative-strategist` work to **fully complete** before continuing.
 
-**Step 5b; Spawn `copy-writer`** (Task tool):
-After `creative-strategist` completes, spawn `copy-writer`. It reads the existing
+**Step 5b; Run `copy-writer`**:
+After `creative-strategist` completes, run `copy-writer`. It reads the existing
 `campaign-brief.md` and appends the `## Copy Deck` section with platform-specific
 headlines, primary text, and CTAs.
 

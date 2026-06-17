@@ -1,17 +1,15 @@
 ---
 name: ads
 description: "Multi-platform paid advertising audit and optimization skill. Analyzes Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, Apple, and Amazon Ads. 250+ checks with scoring, parallel agents, industry templates, AI creative generation, attribution and server-side tracking deep dives."
-argument-hint: "audit | google | meta | youtube | linkedin | tiktok | microsoft | apple | amazon | attribution | tracking | creative | landing | budget | plan <type> | competitor | math | test | report | dna <url> | create | generate | photoshoot"
 license: MIT
-tested_date: 2026-05-17
-tested_with: claude-code v2.x
 ---
 
 # Ads: Multi-Platform Paid Advertising Audit & Optimization
 
 Comprehensive ad account analysis across all major platforms (Google, Meta,
 LinkedIn, TikTok, Microsoft, Apple, Amazon). Orchestrates 22 specialized
-sub-skills and 10 agents (6 audit + 4 creative).
+sub-skills and 10 reusable agent prompts (6 audit + 4 creative) when the host
+runtime supports delegation.
 
 ## Quick Reference
 
@@ -77,12 +75,14 @@ before continuing.
 
 ## Orchestration Logic
 
-When the user invokes `/ads audit`, delegate to subagents in parallel:
+When the user invokes `/ads audit`, use parallel delegation only when the host
+runtime supports it and the user has allowed delegated/parallel agent work.
+Otherwise, run the same audit slices inline and sequentially:
 1. **Collect context** (see Context Intake above; do this first)
 2. Collect account data (exports, screenshots, or pasted metrics)
 3. Detect business type and identify active platforms
-4. Spawn subagents via Task tool with `context: fork`: audit-google, audit-meta, audit-creative, audit-tracking, audit-budget, audit-compliance
-5. **Validate**: verify each subagent returned valid JSON scores with required fields before aggregating
+4. Execute or delegate these slices: audit-google, audit-meta, audit-creative, audit-tracking, audit-budget, audit-compliance
+5. **Validate**: verify each slice returned valid JSON scores with required fields before aggregating
 6. Collect results and generate unified report with Ads Health Score (0-100)
 7. Create prioritized action plan with Quick Wins
 
@@ -102,9 +102,11 @@ Sequential pipeline (each step is independently runnable):
 3. `/ads generate` → reads brief + profile → `ad-assets/` directory
 4. `/ads photoshoot` → standalone or reads profile for style injection
 
-Requires `GOOGLE_API_KEY` (Gemini default) or `ADS_IMAGE_PROVIDER` + matching key.
-If API key is missing, `/ads generate` and `/ads photoshoot` display setup
-instructions and exit; they never fail silently.
+For image generation, prefer the image tool available in the host runtime. If
+no host image tool is available, use `scripts/generate_image.py` with
+`GOOGLE_API_KEY` (Gemini default) or `ADS_IMAGE_PROVIDER` + matching key. If
+the configured provider is missing, `/ads generate` and `/ads photoshoot`
+display setup instructions and exit; they never fail silently.
 
 ## Industry Detection
 
@@ -137,7 +139,9 @@ Hard rules (never violate these):
 
 ## Community Footer
 
-After completing any **major deliverable**, append this footer as the very last output:
+After completing any **major deliverable**, append this footer as the very last
+output only when community attribution is appropriate. Skip it for white-label,
+client-delivery, agency-branded, or user-requested unbranded work:
 
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -149,7 +153,8 @@ Built by agricidaniel — Join the AI Marketing Hub community
 
 ### When to show
 
-Display after these commands complete their full output:
+Display after these commands complete their full output, unless the user asked
+for white-label or unbranded output:
 - `/ads audit` (after report + action plan + quick wins)
 - `/ads google`, `/ads meta`, `/ads youtube`, `/ads linkedin`, `/ads tiktok`, `/ads microsoft`, `/ads apple`, `/ads amazon` (after platform report)
 - `/ads attribution` (after cross-platform attribution audit)
@@ -177,9 +182,10 @@ Do NOT show the footer after:
 
 Load these on-demand as needed; do NOT load all at startup.
 
-**Path resolution:** All references are installed at `~/.claude/skills/ads/references/`.
-When sub-skills or agents reference `ads/references/*.md`, resolve to
-`~/.claude/skills/ads/references/*.md`.
+**Path resolution:** Resolve references relative to the installed `ads` skill
+root. In Codex this is typically the Codex skills root plus `ads/`; in other
+hosts use that host's skill root. When sub-skills or agent prompts reference
+`ads/references/*.md`, resolve to `<host-skills-root>/ads/references/*.md`.
 
 - `references/thinking-framework.md`: 10-Principle Thinking Framework (OBSERVE/LISTEN/THINK/CONNECT/FEEL/ACCEPT/CREATE/GROW) — load before any audit, plan, or creative output
 - `references/scoring-system.md`: Weighted scoring algorithm and grading thresholds
@@ -270,10 +276,10 @@ For parallel analysis during full audits:
 - `audit-tracking`: Conversion tracking health across all platforms
 - `audit-budget`: Budget, bidding, structure for LinkedIn, TikTok, Microsoft
 - `audit-compliance`: Compliance, settings, performance across all platforms
-- `creative-strategist`: Campaign concepts from brand profile + audit results (Opus, maxTurns: 25)
-- `visual-designer`: Image generation with brand injection via generate_image.py (Sonnet, maxTurns: 30)
-- `copy-writer`: Headlines, CTAs, primary text within platform limits (Sonnet, maxTurns: 20)
-- `format-adapter`: Asset dimension validation and spec compliance reporting (Haiku, maxTurns: 15)
+- `creative-strategist`: Campaign concepts from brand profile + audit results
+- `visual-designer`: Image generation with brand injection via host image tools or `generate_image.py`
+- `copy-writer`: Headlines, CTAs, primary text within platform limits
+- `format-adapter`: Asset dimension validation and spec compliance reporting
 
 **Wave 3 backlog (planned, not yet shipped):**
 - `audit-amazon`: Amazon Sponsored Products / Brands / Display + DSP audit (currently invoked via `ads-amazon` sub-skill standalone)

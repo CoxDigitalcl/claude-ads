@@ -1,9 +1,6 @@
 ---
 name: ads-google
 description: "Google Ads deep analysis covering Search, Performance Max, AI Max, Display, YouTube, and Demand Gen campaigns. Evaluates 80 checks across conversion tracking, wasted spend, account structure, keywords, ads, and settings. Includes AI Max (search-term-matching, AI Brief, text customization, FUE, brand exclusions) and Smart Bidding signals. Use when user says Google Ads, Google PPC, search ads, PMax, Performance Max, AI Max, AI Brief, broad match audit, Quality Score check, search terms audit, Smart Bidding, or Google campaign."
-user-invokable: false
-tested_date: 2026-05-17
-tested_with: claude-code v2.x
 ---
 
 # Google Ads Deep Analysis
@@ -100,7 +97,7 @@ deduplication patterns, and filter scope best practices. Key rules:
 For automated data collection, connect the [Google Ads MCP server](https://github.com/googleads/google-ads-mcp):
 
 - **Tools available**: `search` (GAQL queries), `list_accessible_customers`
-- **Setup**: Configure in `.mcp.json` or Claude Code MCP settings
+- **Setup**: Configure in `.mcp.json` or the current host's MCP settings
 - **Customer ID**: Extract from CLAUDE.md under Accounts > Google Ads, or ask the user
 - **Fallback**: If MCP is not configured, fall back to manual data export (the default workflow)
 

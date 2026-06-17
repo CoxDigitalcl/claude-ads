@@ -1,9 +1,6 @@
 ---
 name: ads-dna
 description: "Brand DNA extractor for paid advertising. Scans a website URL to extract visual identity, tone of voice, color palette, typography, and imagery style. Outputs brand-profile.json to the current directory. Run before /ads create or /ads generate for brand-consistent creative. Triggers on: brand DNA, brand profile, extract brand, brand identity, brand colors, what is the brand voice, analyze brand, brand style guide."
-user-invokable: false
-tested_date: 2026-05-17
-tested_with: claude-code v2.x
 ---
 
 # Ads DNA: Brand DNA Extractor
@@ -58,19 +55,19 @@ Capture the following:
 
 1. **Homepage hero section** (above the fold):
 ```bash
-python ~/.claude/skills/ads/scripts/capture_screenshot.py [url]
+python ads/scripts/capture_screenshot.py [url]
 ```
 Saves: `./brand-screenshots/{domain}_homepage.png`
 
 2. **Product or services page**:
 ```bash
-python ~/.claude/skills/ads/scripts/capture_screenshot.py [url]/products
+python ads/scripts/capture_screenshot.py [url]/products
 ```
 Saves: `./brand-screenshots/{domain}_product.png`
 
 3. **About page** (brand personality):
 ```bash
-python ~/.claude/skills/ads/scripts/capture_screenshot.py [url]/about
+python ads/scripts/capture_screenshot.py [url]/about
 ```
 Saves: `./brand-screenshots/{domain}_about.png`
 
@@ -135,7 +132,7 @@ Also extract structured data when available: schema.org markup, Open Graph tags 
 
 ### Step 4: Build brand-profile.json
 
-Read `~/.claude/skills/ads/references/brand-dna-template.md` for the exact schema.
+Read `ads/references/brand-dna-template.md` for the exact schema.
 
 Construct the JSON object following the schema precisely. Use `null` for any
 field that cannot be confidently extracted; do not guess.
@@ -152,7 +149,7 @@ Example of a low-confidence field:
 ### Step 5: Write brand-profile.json
 
 Write the JSON to `./brand-profile.json` in the current working directory
-(where the user is running Claude Code).
+(where the user is running the host agent).
 
 If screenshots were captured successfully in Step 2b, include a `screenshots` field:
 ```json

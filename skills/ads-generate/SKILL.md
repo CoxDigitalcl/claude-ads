@@ -1,15 +1,13 @@
 ---
 name: ads-generate
-description: "AI image generation for paid ad creatives. Reads campaign-brief.md and brand-profile.json to produce platform-sized ad images using banana-claude. Requires banana-claude (v1.4.1+) with nanobanana-mcp configured. Triggers on: generate ads, create images, make ad creatives, generate visuals, create ad images, generate campaign images, make the images, generate from brief."
-user-invokable: false
-tested_date: 2026-05-17
-tested_with: claude-code v2.x
+description: "AI image generation for paid ad creatives. Reads campaign-brief.md and brand-profile.json to produce platform-sized ad images using the host image tool or configured image provider. Triggers on: generate ads, create images, make ad creatives, generate visuals, create ad images, generate campaign images, make the images, generate from brief."
 ---
 
 # Ads Generate: AI Ad Image Generator
 
 Generates platform-sized ad creative images from your campaign brief and brand
-profile. Uses banana-claude as the image generation provider.
+profile. Prefer the host runtime's image generation tool when available; use
+`scripts/generate_image.py` as the provider fallback.
 
 ## Quick Reference
 
@@ -23,21 +21,24 @@ profile. Uses banana-claude as the image generation provider.
 
 **Required before running:**
 
-- Requires banana-claude (v1.4.1+) with nanobanana-mcp configured
-- Run `/banana setup` to configure API key and MCP
-- Fallback: if banana is not available, use `scripts/generate_image.py` (deprecated)
+- Use the host image generation tool when it is available in the current runtime.
+- If no host image tool is available, use `scripts/generate_image.py`.
+- Configure `ADS_IMAGE_PROVIDER` and the matching provider key for script mode.
 
-If banana-claude is not installed, this skill will display setup instructions
-and stop. It will never fail silently.
+If no usable image provider is available, display setup instructions and stop.
+Never fail silently.
 
-If banana-claude is unavailable, alternatives include: OpenAI gpt-image-1 ($0.040/image), Stability SD 3.5 ($0.065), or Replicate FLUX.1 Pro ($0.055). Configure via ADS_IMAGE_PROVIDER env var.
+Script-mode alternatives include OpenAI, Gemini, Stability, or Replicate.
+Configure via `ADS_IMAGE_PROVIDER` and the relevant API key environment variable.
 
 ## Process
 
-### Step 1: Verify banana-claude
+### Step 1: Verify Image Provider
 
-Verify banana-claude is installed (run `/banana setup` to check). If not installed,
-display setup instructions and exit.
+Check whether the current host exposes an image generation tool. If yes, use it.
+If not, check whether `scripts/generate_image.py` can run with the configured
+provider environment variables. If neither path is available, display setup
+instructions and exit.
 
 ### Step 2: Locate Source Files
 
@@ -61,7 +62,7 @@ Then skip to Step 5.
 
 ### Step 3: Read Provider Config
 
-Load `~/.claude/skills/ads/references/image-providers.md` to confirm:
+Load `ads/references/image-providers.md` to confirm:
 - Active provider pricing (show user the cost estimate)
 - Rate limits for current tier
 - Batch API availability
@@ -69,47 +70,53 @@ Load `~/.claude/skills/ads/references/image-providers.md` to confirm:
 ### Step 4: Read Platform Specs
 
 For each platform in the campaign brief, load the relevant spec reference:
-- `~/.claude/skills/ads/references/meta-creative-specs.md`
-- `~/.claude/skills/ads/references/google-creative-specs.md`
-- `~/.claude/skills/ads/references/tiktok-creative-specs.md`
-- `~/.claude/skills/ads/references/linkedin-creative-specs.md`
-- `~/.claude/skills/ads/references/youtube-creative-specs.md`
-- `~/.claude/skills/ads/references/microsoft-creative-specs.md`
+- `ads/references/meta-creative-specs.md`
+- `ads/references/google-creative-specs.md`
+- `ads/references/tiktok-creative-specs.md`
+- `ads/references/linkedin-creative-specs.md`
+- `ads/references/youtube-creative-specs.md`
+- `ads/references/microsoft-creative-specs.md`
 
-### Step 5: Prepare banana Configuration
+### Step 5: Prepare Provider Configuration
 
-Create banana brand preset from brand-profile.json if one does not already exist
-at `~/.banana/presets/{brand-slug}.json`.
+Create provider-specific brand/style configuration from `brand-profile.json` if
+the active provider supports presets. If the host image tool does not support
+presets, inject brand colors, mood keywords, forbidden imagery, and screenshot
+references directly into each prompt.
 
-Select banana domain mode based on campaign brief content:
+Select a domain/style mode based on campaign brief content:
 - **Product**: e-commerce, packshots
 - **Editorial**: brand awareness, lifestyle
 - **Cinema**: video thumbnails, dramatic
 - **UI/Web**: app install, SaaS
 - **Portrait**: testimonials, people
 
-### Step 6: Spawn Visual Designer Agent
+### Step 6: Run Visual Designer Work
 
-Spawn the `visual-designer` agent using the Task tool with `context: fork`,
-passing the selected domain mode and preset name.
+Run the `visual-designer` prompt if the host supports delegated agents and the
+user has allowed delegation. Otherwise, execute the same steps inline, passing
+the selected domain mode and provider configuration.
 
-The agent will:
+The visual designer work will:
 - Parse the image generation briefs from campaign-brief.md
 - Inject brand colors and mood from brand-profile.json
-- Use banana-claude with the configured domain mode for each asset
+- Use the host image tool or script provider with the configured domain mode for each asset
 - Save to `./ad-assets/[platform]/[concept]/` directory structure
 - Write `generation-manifest.json`
 
 ### Step 7: Validate with Format Adapter
 
-After the visual-designer completes, spawn the `format-adapter` agent
-with `context: fork` to validate dimensions and report missing formats.
+After the visual designer work completes, run `format-adapter` to validate
+dimensions and report missing formats. Use delegated execution only when the
+host and user allow it; otherwise run the validation inline.
 
 ### Step 8: Quality Gate
 
-Use Claude vision to assess each generated image against the brief (score 1 to 10
-on brand alignment, composition, platform fit). If any image scores below 6,
-regenerate once with an adjusted prompt.
+Use the host's visual inspection capability, if available, to assess each
+generated image against the brief (score 1 to 10 on brand alignment,
+composition, platform fit). If visual inspection is not available, perform the
+dimension/format checks and ask the user to review composition. If any inspected
+image scores below 6, regenerate once with an adjusted prompt.
 
 Quality Gate Rubric:
 - 9-10: Professional quality, brand-aligned, platform-optimized, no issues
@@ -119,8 +126,8 @@ Quality Gate Rubric:
 
 ### Step 9: Aggregate Costs
 
-Read banana cost data from `~/.banana/costs.json` and include total creative spend
-in generation-manifest.json.
+Read provider cost data when available and include total creative spend in
+`generation-manifest.json`.
 
 ### Step 10: Report Results
 
@@ -165,10 +172,11 @@ Platform target → dimensions used:
   youtube-short → 1080×1920 (9:16)
 ```
 
-Use `/banana generate` directly with the specified prompt and aspect ratio.
+Use the host image tool or `scripts/generate_image.py` directly with the
+specified prompt and aspect ratio.
 
 ## Reference Files
 
-- `~/.claude/skills/ads/references/image-providers.md`: provider config, pricing, limits
-- `~/.claude/skills/ads/references/[platform]-creative-specs.md`: per-platform specs
-- `~/.claude/skills/ads/references/brand-dna-template.md`: brand injection schema
+- `ads/references/image-providers.md`: provider config, pricing, limits
+- `ads/references/[platform]-creative-specs.md`: per-platform specs
+- `ads/references/brand-dna-template.md`: brand injection schema

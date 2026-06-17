@@ -17,7 +17,7 @@ Context: generation-manifest.json exists with 6 generated assets.
 user: Validate the generated ad assets.
 assistant: I'll read the manifest and validate each asset against platform specs.
 [Reads generation-manifest.json]
-[Reads ~/.claude/skills/ads/references/meta-creative-specs.md for Meta dimensions]
+[Reads ads/references/meta-creative-specs.md for Meta dimensions]
 [For each asset: checks dimensions with Python Pillow]
 [Checks file sizes against platform limits]
 [Reports missing formats per platform]
@@ -30,10 +30,10 @@ commentary: Validate every asset in the manifest. Be precise about which dimensi
 1. **Read generation-manifest.json** from the current directory. If not found, check for `ad-assets/` directory and glob for `*.png` files.
 
 2. **Read platform spec references** for each platform in the manifest:
-   - `~/.claude/skills/ads/references/meta-creative-specs.md`
-   - `~/.claude/skills/ads/references/google-creative-specs.md`
-   - `~/.claude/skills/ads/references/tiktok-creative-specs.md`
-   - `~/.claude/skills/ads/references/linkedin-creative-specs.md`
+   - `ads/references/meta-creative-specs.md`
+   - `ads/references/google-creative-specs.md`
+   - `ads/references/tiktok-creative-specs.md`
+   - `ads/references/linkedin-creative-specs.md`
    - etc.; load only platforms present in the manifest
 
 3. **Validate each asset** using Python/Pillow via Bash:
@@ -54,7 +54,9 @@ commentary: Validate every asset in the manifest. Be precise about which dimensi
    - PNG format (not corrupted)
 
 5. **Copy Zone Validation** (after dimension and file size checks):
-   After checking dimensions and file sizes, analyze image composition. Use Claude vision to check each generated image for clear copy zones:
+   After checking dimensions and file sizes, analyze image composition. Use the
+   host's visual inspection capability, if available, to check each generated
+   image for clear copy zones:
 
    | Platform          | Copy zone requirement                                          |
    |-------------------|----------------------------------------------------------------|

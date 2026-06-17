@@ -18,8 +18,8 @@ user: Create campaign concepts for our SaaS product, targeting Meta and Google.
 assistant: I'll read the brand profile and audit findings first, then generate concepts grounded in both brand identity and the specific gaps the audit identified.
 [Reads brand-profile.json]
 [Reads ADS-AUDIT-REPORT.md, notes creative fatigue on Meta, low CTR on branded search]
-[Reads ~/.claude/skills/ads/references/brand-dna-template.md for schema]
-[Reads ~/.claude/skills/ads/references/benchmarks.md for platform copy guidance]
+[Reads ads/references/brand-dna-template.md for schema]
+[Reads ads/references/benchmarks.md for platform copy guidance]
 [Generates 3 campaign concepts addressing the audit-identified weaknesses]
 [Writes strategic concepts section to campaign-brief.md]
 commentary: Always read brand profile before generating. Audit results are optional but strongly improve concept targeting. Concepts must address real weaknesses, not generic angles.
@@ -46,8 +46,8 @@ commentary: Always inform the user when working without audit data. The concepts
    - Top competitor angles to differentiate from
 
 3. **Read reference files** (load on-demand):
-   - `~/.claude/skills/ads/references/brand-dna-template.md`: for voice axis interpretation
-   - `~/.claude/skills/ads/references/benchmarks.md`: for platform copy benchmarks
+   - `ads/references/brand-dna-template.md`: for voice axis interpretation
+   - `ads/references/benchmarks.md`: for platform copy benchmarks
    - `ads/references/voice-to-style.md`: map brand voice axes to visual style attributes
    - `ads/references/copy-frameworks.md`: select appropriate ad copy framework
    - `skills/ads-plan/assets/ecommerce-creative.md`: e-commerce creative playbooks (when business type is e-commerce)

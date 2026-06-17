@@ -118,15 +118,15 @@ Plus a PDF version (`/ads report`) with health score gauge, platform comparison 
 
 > ℹ️ **Two install paths — pick the one that matches your access.**
 >
-> The commands below default to the **community private mirror** at `AI-Marketing-Hub/claude-ads` (early access for Pro members). To use the **public release** at `AgriciDaniel/claude-ads` (MIT, no membership), swap `AI-Marketing-Hub/claude-ads` for `AgriciDaniel/claude-ads` and the plugin slug `claude-ads@ai-marketing-hub-claude-ads` for `claude-ads@agricidaniel-claude-ads` in every command.
+> The commands below default to the **public release** at `AgriciDaniel/claude-ads` (MIT, no membership). Pro members who want early access can swap `AgriciDaniel/claude-ads` for the private `AI-Marketing-Hub/claude-ads` mirror and use the corresponding plugin slug.
 >
 > Pro members: requires `gh auth login` (or PAT) with access to the `AI-Marketing-Hub` org. If `/plugin marketplace add` 404s, DM in the [Skool community](https://www.skool.com/ai-marketing-hub-pro) to get added.
 
 ### 1. Plugin install (Claude Code, recommended)
 
 ```shell
-/plugin marketplace add AI-Marketing-Hub/claude-ads
-/plugin install claude-ads@ai-marketing-hub-claude-ads
+/plugin marketplace add AgriciDaniel/claude-ads
+/plugin install claude-ads@agricidaniel-claude-ads
 ```
 
 Registers claude-ads as a native plugin with auto-updates, namespace isolation, and version tracking.
@@ -134,13 +134,13 @@ Registers claude-ads as a native plugin with auto-updates, namespace isolation, 
 ### 2. One-command install (Unix/macOS/Linux)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AI-Marketing-Hub/claude-ads/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/install.sh | bash
 ```
 
 ### 2. One-command install (Windows PowerShell)
 
 ```powershell
-irm https://raw.githubusercontent.com/AI-Marketing-Hub/claude-ads/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/install.ps1 | iex
 ```
 
 ### 3. Cross-host install (Codex CLI / Cursor / Windsurf / Gemini CLI / Goose)
@@ -187,7 +187,7 @@ Targets and override paths are strictly whitelist-validated: no shell injection,
 ### Manual install
 
 ```bash
-git clone https://github.com/AI-Marketing-Hub/claude-ads.git
+git clone https://github.com/AgriciDaniel/claude-ads.git
 cd claude-ads
 ./install.sh                # Unix/macOS/Linux, default target=claude
 ./install.sh --target=codex # any cross-host target
@@ -566,13 +566,13 @@ Yes. MIT license. White-label the PDF reports via the `/ads report` template. Th
 ### Unix/macOS/Linux
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/AI-Marketing-Hub/claude-ads/main/uninstall.sh | bash
+curl -fsSL https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/uninstall.sh | bash
 ```
 
 ### Windows PowerShell
 
 ```powershell
-irm https://raw.githubusercontent.com/AI-Marketing-Hub/claude-ads/main/uninstall.ps1 | iex
+irm https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/uninstall.ps1 | iex
 ```
 
 ## Roadmap
